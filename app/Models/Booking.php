@@ -79,8 +79,15 @@ class Booking
      */
     public function getUserBookings($userId)
     {
-        $sql = "SELECT b.*, v.name AS vehicle_name,
-                       v.brand, v.model, v.image
+        $sql = "SELECT
+                    b.*,
+                    v.name AS vehicle_name,
+                    v.brand,
+                    v.model,
+                    v.year,
+                    v.image,
+                    v.vehicle_type,
+                    v.registration_number
                 FROM bookings b
                 JOIN vehicles v ON b.vehicle_id = v.id
                 WHERE b.user_id = :user_id
@@ -115,4 +122,133 @@ class Booking
 
         return $stmt->fetch();
     }
+
+
+    public function getBookingStats($userId)
+    {
+        $sql = "SELECT
+                    COUNT(*) AS total,
+                    SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending,
+                    SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) AS approved,
+                    SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS completed,
+                    SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled,
+                    SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) AS rejected
+                FROM bookings
+                WHERE user_id = :user_id";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['user_id' => $userId]);
+
+        return $stmt->fetch();
+    }
+
+
+    public function cancelBooking($bookingId, $userId)
+    {
+        $sql = "UPDATE bookings
+                SET status = 'cancelled'
+                WHERE id = :booking_id
+                AND user_id = :user_id
+                AND status = 'pending'";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            'booking_id' => $bookingId,
+            'user_id' => $userId
+        ]);
+
+        return $stmt->rowCount() > 0;
+    }
+
+
+    public function getAllBookings($status = '')
+    {
+        $sql = "SELECT
+                    b.*,
+                    u.first_name,
+                    u.last_name,
+                    u.email,
+                    u.phone,
+                    v.name AS vehicle_name,
+                    v.brand,
+                    v.model,
+                    v.year,
+                    v.registration_number,
+                    v.image,
+                    v.vehicle_type
+                FROM bookings b
+                JOIN users u ON b.user_id = u.id
+                JOIN vehicles v ON b.vehicle_id = v.id";
+
+        $params = [];
+
+        if (!empty($status) && in_array($status, [
+            'pending',
+            'approved',
+            'rejected',
+            'cancelled',
+            'completed'
+        ])) {
+            $sql .= " WHERE b.status = :status";
+            $params['status'] = $status;
+        }
+
+        $sql .= " ORDER BY b.created_at DESC";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+
+        return $stmt->fetchAll();
+    }
+
+
+    public function getAdminBookingStats()
+    {
+        $sql = "SELECT
+                    COUNT(*) AS total,
+                    SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending,
+                    SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) AS approved,
+                    SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) AS rejected,
+                    SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled,
+                    SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS completed
+                FROM bookings";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute();
+
+        return $stmt->fetch();
+    }
+
+    public function updateBookingStatus($bookingId, $newStatus, $currentStatus)
+    {
+        $allowedTransitions = [
+            'pending' => ['approved', 'rejected'],
+            'approved' => ['completed']
+        ];
+
+        if (
+            !isset($allowedTransitions[$currentStatus]) ||
+            !in_array($newStatus, $allowedTransitions[$currentStatus])
+        ) {
+            return false;
+        }
+
+        $sql = "UPDATE bookings
+                SET status = :new_status
+                WHERE id = :booking_id
+                AND status = :current_status";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            'new_status' => $newStatus,
+            'booking_id' => $bookingId,
+            'current_status' => $currentStatus
+        ]);
+
+        return $stmt->rowCount() > 0;
+    }
+
+    
 }
