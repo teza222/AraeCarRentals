@@ -186,4 +186,114 @@ class Payment
         return $stmt->fetchAll();
     }
 
+        
+    /**
+     * Record a customer payment.
+     */
+    
+    public function recordCustomerMockPayment($bookingId, $userId, $amount, $reference)
+    {
+        try {
+            $this->db->beginTransaction();
+
+            // Lock the booking to prevent duplicate payment submissions.
+            $bookingStmt = $this->db->prepare(
+                "SELECT id, user_id, total_amount, status
+                FROM bookings
+                WHERE id = :booking_id
+                FOR UPDATE"
+            );
+
+            $bookingStmt->execute([
+                'booking_id' => $bookingId
+            ]);
+
+            $booking = $bookingStmt->fetch();
+
+            // Confirm booking ownership and approval.
+            if (
+                !$booking ||
+                (int)$booking['user_id'] !== (int)$userId ||
+                $booking['status'] !== 'approved'
+            ) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            // Calculate payments already made.
+            $paidStmt = $this->db->prepare(
+                "SELECT COALESCE(SUM(amount), 0)
+                FROM payments
+                WHERE booking_id = :booking_id
+                AND status = 'paid'"
+            );
+
+            $paidStmt->execute([
+                'booking_id' => $bookingId
+            ]);
+
+            $alreadyPaid = (float)$paidStmt->fetchColumn();
+
+            $balance = round(
+                (float)$booking['total_amount'] - $alreadyPaid,
+                2
+            );
+
+            // Only accept the exact outstanding balance.
+            if (
+                $balance <= 0 ||
+                abs($balance - (float)$amount) > 0.009
+            ) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            // Insert the mock payment.
+            $insert = $this->db->prepare(
+                "INSERT INTO payments
+                    (booking_id, amount, payment_method,
+                    transaction_reference, status, payment_date)
+                VALUES
+                    (:booking_id, :amount, 'card',
+                    :reference, 'paid', NOW())"
+            );
+
+            $insert->execute([
+                'booking_id' => $bookingId,
+                'amount' => $balance,
+                'reference' => $reference
+            ]);
+
+            // Update booking status to paid.
+            $updateBooking = $this->db->prepare(
+                "UPDATE bookings
+                SET status = 'paid'
+                WHERE id = :booking_id"
+            );
+
+            $updateBooking->execute([
+                'booking_id' => $bookingId
+            ]);
+
+            // Commit both database changes together.
+            $this->db->commit();
+
+            return true;
+
+        } catch (Throwable $e) {
+
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+
+            error_log(
+                'Mock payment transaction failed: ' . $e->getMessage()
+            );
+
+            return false;
+        }
+    }
+
+
+   
 }

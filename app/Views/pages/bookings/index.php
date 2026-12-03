@@ -44,6 +44,26 @@ $statusColors = [
 
     <?php endif; ?>
 
+    <?php if (isset($_GET['payment_error'])): ?>
+
+        <div class="alert alert-warning">
+            <?php
+            $paymentErrors = [
+                'invalid' => 'The booking selected for payment is invalid.',
+                'paid' => 'This booking has already been paid in full.',
+                'security' => 'Your session expired. Please try again.',
+                'processing' => 'The payment could not be completed. Please refresh and try again.'
+            ];
+
+            echo htmlspecialchars(
+                $paymentErrors[$_GET['payment_error']]
+                ?? 'Unable to process payment.'
+            );
+            ?>
+        </div>
+
+    <?php endif; ?>
+
     <?php if (empty($bookings)): ?>
 
         <div class="card border-0 shadow-sm">
@@ -208,7 +228,33 @@ $statusColors = [
 
                                         <div class="col-md-6 text-md-end">
 
-                                            <?php if ($status === 'pending'): ?>
+                                            <?php if ($status === 'approved' && (float)($booking['total_amount'] ?? 0) > 0): ?>
+
+                                                <div class="mb-2">
+                                                    <div class="small text-muted">
+                                                        Outstanding Balance
+                                                    </div>
+
+                                                    <strong class="text-danger">
+                                                        $<?= number_format((float)$booking['total_amount'], 2) ?>
+                                                    </strong>
+                                                </div>
+
+                                                <a href="/?page=checkout&booking_id=<?= (int)$booking['id'] ?>"
+                                                class="btn btn-success">
+                                                    Pay Now
+                                                </a>
+
+                                            <?php elseif (
+                                                $status === 'approved' &&
+                                                (float)($booking['total_amount'] ?? 0) <= 0
+                                            ): ?>
+
+                                                <span class="badge bg-success">
+                                                    Paid in Full
+                                                </span>
+
+                                            <?php elseif ($status === 'pending'): ?>
 
                                                 <form method="POST"
                                                     action="/?page=booking-cancel"

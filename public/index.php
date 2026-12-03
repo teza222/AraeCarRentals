@@ -111,6 +111,18 @@ switch ($page) {
         $controller->myPayments();
         break;
 
+    case 'checkout':
+
+        $controller = new PaymentController();
+        $controller->checkout();
+        break;
+
+
+    case 'process-mock-payment':
+        $controller = new PaymentController();
+        $controller->processMockPayment();
+        break;
+
     case 'home':
     default:
         $controller = new HomeController();

@@ -1,4 +1,11 @@
+<?php if (isset($_GET['payment_success'])): ?>
 
+    <div class="alert alert-success">
+        Your card payment was successful.
+        A payment confirmation email has been sent.
+    </div>
+
+<?php endif; ?>
 <div class="container py-4">
 
     <div class="mb-4">

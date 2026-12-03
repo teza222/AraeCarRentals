@@ -222,11 +222,12 @@ class Booking
 
     public function updateBookingStatus($bookingId, $newStatus, $currentStatus)
     {
-        $allowedTransitions = [
+          $allowedTransitions = [
             'pending' => ['approved', 'rejected'],
-            'approved' => ['completed']
+            'approved' => ['paid', 'cancelled'],
+            'paid' => ['completed']
         ];
-
+        
         if (
             !isset($allowedTransitions[$currentStatus]) ||
             !in_array($newStatus, $allowedTransitions[$currentStatus])

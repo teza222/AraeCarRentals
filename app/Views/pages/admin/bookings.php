@@ -462,7 +462,7 @@ $statusColors = [
 
                                             </div>
 
-                                        <?php elseif ($bookingStatus === 'approved'): ?>
+                                        <?php elseif ($bookingStatus === 'paid'): ?>
 
                                             <form method="POST"
                                                   action="/?page=admin-booking-update">
@@ -477,7 +477,7 @@ $statusColors = [
 
                                                 <input type="hidden"
                                                        name="current_status"
-                                                       value="approved">
+                                                       value="paid">
 
                                                 <input type="hidden"
                                                        name="new_status"

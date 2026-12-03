@@ -1,14 +1,17 @@
 <?php
 
 require_once __DIR__ . '/../Models/Booking.php';
+require_once __DIR__ . '/../Models/Payment.php';
 
 class DashboardController
 {
     private Booking $bookingModel;
+    private Payment $paymentModel;
 
     public function __construct()
     {
          $this->bookingModel = new Booking();
+         $this->paymentModel = new Payment();
 
         if (empty($_SESSION['csrf_token'])) {
             $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -33,6 +36,24 @@ class DashboardController
 
         $stats = $this->bookingModel->getBookingStats($userId);
         $bookings = $this->bookingModel->getUserBookings($userId);
+
+        // Calculate the amount paid and outstanding balance.
+        foreach ($bookings as &$booking) {
+
+            $booking['total_paid'] =
+                $this->paymentModel->getTotalPaid($booking['id']);
+
+            $booking['balance'] = max(
+                0,
+                round(
+                    (float)$booking['total_amount'] -
+                    (float)$booking['total_paid'],
+                    2
+                )
+            );
+        }
+
+unset($booking);
 
         // Only display the five most recent bookings on the dashboard.
         $recentBookings = array_slice($bookings, 0, 5);

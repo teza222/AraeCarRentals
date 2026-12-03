@@ -230,4 +230,155 @@ class PaymentController
 
         require __DIR__ . '/../Views/layouts/main.php';
     }
+
+    public function checkout(): void
+    {
+        $this->requireLogin();
+
+        $bookingId = filter_input(
+            INPUT_GET,
+            'booking_id',
+            FILTER_VALIDATE_INT
+        );
+
+        if (!$bookingId) {
+            header('Location: /?page=my-bookings&payment_error=invalid');
+            exit;
+        }
+
+        $booking = $this->paymentModel->getBookingForPayment($bookingId);
+
+        // Verify that this booking belongs to the logged-in customer.
+        if (
+            !$booking ||
+            (int)$booking['user_id'] !== (int)$_SESSION['user_id'] ||
+            $booking['status'] !== 'approved'
+        ) {
+            http_response_code(403);
+            exit('This booking is not available for payment.');
+        }
+
+        $totalPaid = $this->paymentModel->getTotalPaid($bookingId);
+
+        $balance = round(
+            (float)$booking['total_amount'] - $totalPaid,
+            2
+        );
+
+        if ($balance <= 0) {
+            header('Location: /?page=my-bookings&payment_error=paid');
+            exit;
+        }
+
+        $pageTitle = 'Secure Checkout';
+
+        ob_start();
+
+        require __DIR__ . '/../Views/pages/payments/checkout.php';
+
+        $content = ob_get_clean();
+
+        require __DIR__ . '/../Views/layouts/main.php';
+    }
+
+     public function processMockPayment(): void
+    {
+        $this->requireLogin();
+
+        // Only accept POST requests.
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: /?page=my-bookings');
+            exit;
+        }
+
+        $token = $_POST['csrf_token'] ?? '';
+
+        if (
+            empty($_SESSION['csrf_token']) ||
+            !hash_equals($_SESSION['csrf_token'], $token)
+        ) {
+            header('Location: /?page=my-bookings&payment_error=security');
+            exit;
+        }
+
+        $bookingId = filter_input(
+            INPUT_POST,
+            'booking_id',
+            FILTER_VALIDATE_INT
+        );
+
+        if (!$bookingId) {
+            header('Location: /?page=my-bookings&payment_error=invalid');
+            exit;
+        }
+
+        // Verify booking ownership and approval
+        $booking = $this->paymentModel->getBookingForPayment($bookingId);
+
+        if (
+            !$booking ||
+            (int)$booking['user_id'] !== (int)$_SESSION['user_id'] ||
+            $booking['status'] !== 'approved'
+        ) {
+            http_response_code(403);
+            exit('This booking is not available for payment.');
+        }
+
+        // Calculate the outstanding balance.
+        $totalPaid = $this->paymentModel->getTotalPaid($bookingId);
+
+        $balance = round(
+            (float)$booking['total_amount'] - $totalPaid,
+            2
+        );
+
+        if ($balance <= 0) {
+            header('Location: /?page=my-bookings&payment_error=paid');
+            exit;
+        }
+
+        // Generate a mock transaction
+        $reference = 'MOCK-' . strtoupper(bin2hex(random_bytes(5)));
+
+        // Record the mock payment.
+        $success = $this->paymentModel->recordCustomerMockPayment(
+            (int)$bookingId,
+            (int)$_SESSION['user_id'],
+            $balance,
+            $reference
+        );
+
+        if (!$success) {
+            header('Location: /?page=my-bookings&payment_error=processing');
+            exit;
+        }
+
+        // Send payment confirmation email.
+        if (!empty($booking['email'])) {
+
+            try {
+
+                $emailService = new EmailService();
+
+                $emailService->sendPaymentConfirmation(
+                    $booking['email'],
+                    trim($booking['first_name'] . ' ' . $booking['last_name']),
+                    (int)$bookingId,
+                    $balance,
+                    'card',
+                    $reference
+                );
+
+            } catch (Throwable $e) {
+
+                error_log(
+                    'Payment confirmation email failed: ' .
+                    $e->getMessage()
+                );
+            }
+        }
+
+        header('Location: /?page=my-payments&payment_success=1');
+        exit;
+    }
 }

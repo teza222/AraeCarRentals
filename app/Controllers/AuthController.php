@@ -100,14 +100,14 @@ class AuthController
 
           if ($user && password_verify($password, $user['password'])) {
 
-    session_regenerate_id(true);
+            session_regenerate_id(true);
 
-    $_SESSION['user_id'] = $user['id'];
-    $_SESSION['user_name'] = $user['first_name'];
-    $_SESSION['user_role'] = $user['role'];
+            $_SESSION['user_id'] = $user['id'];
+            $_SESSION['user_name'] = $user['first_name'];
+            $_SESSION['user_role'] = $user['role'];
 
-    header('Location: /?page=home', true, 303);
-    exit;
+            header('Location: /?page=home', true, 303);
+            exit;
 
             } else {
                 $errors[] = 'Invalid email address or password.';

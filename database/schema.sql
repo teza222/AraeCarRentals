@@ -1,3 +1,6 @@
+CREATE DATABASE myApp;
+
+USE myApp;
 
 CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -44,7 +47,8 @@ CREATE TABLE bookings (
         'approved',
         'rejected',
         'cancelled',
-        'completed'
+        'completed',
+        'paid'
     ) DEFAULT 'pending',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 

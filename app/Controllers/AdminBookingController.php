@@ -94,7 +94,8 @@ class AdminBookingController
 
         $allowedTransitions = [
             'pending' => ['approved', 'rejected'],
-            'approved' => ['completed']
+            'approved' => ['paid', 'cancelled'],
+            'paid' => ['completed']
         ];
 
         if (
