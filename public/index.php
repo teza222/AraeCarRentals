@@ -17,6 +17,8 @@ require_once __DIR__ . '/../app/Controllers/BookingController.php';
 require_once __DIR__ . '/../app/Controllers/DashboardController.php';
 require_once __DIR__ . '/../app/Controllers/AdminBookingController.php';
 require_once __DIR__ . '/../app/Controllers/PaymentController.php';
+require_once __DIR__ . '/../app/Controllers/AdminDashboardController.php';
+require_once __DIR__ . '/../app/Controllers/AboutController.php';
 
 $page = $_GET['page'] ?? 'home';
 
@@ -117,12 +119,21 @@ switch ($page) {
         $controller->checkout();
         break;
 
-
     case 'process-mock-payment':
         $controller = new PaymentController();
         $controller->processMockPayment();
         break;
+    
+    case 'admin-dashboard':
+        $adminDashboardController = new AdminDashboardController();
+        $adminDashboardController->index();
+        break;
 
+    case 'about':
+        $aboutController = new AboutController();
+        $aboutController->index();
+        break;
+    
     case 'home':
     default:
         $controller = new HomeController();

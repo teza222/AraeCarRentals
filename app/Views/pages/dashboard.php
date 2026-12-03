@@ -97,6 +97,11 @@ function dashboardStatusBadge($status)
                     View My Bookings
                 </a>
 
+                 <a href="/?page=my-payments"
+                   class="btn btn-outline-primary">
+                    Payment History
+                </a>
+
             </div>
 
         </div>

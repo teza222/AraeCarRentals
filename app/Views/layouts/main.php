@@ -61,16 +61,10 @@
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="/?page=about">About</a>
+                    <a class="nav-link" href="/?page=about">About Us</a>
                 </li>
 
-                <li class="nav-item">
-                    <a class="nav-link" href="/?page=services">Services</a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="/?page=contact">Contact</a>
-                </li>
+    
 
                 <?php if (!empty($_SESSION['user_id'])): ?>
 
@@ -80,12 +74,25 @@
                         </span>
                     </li>
 
-                    <li class="nav-item">
-                        <a class="btn btn-success btn-sm px-3 my-2 my-lg-0"
-                           href="/?page=dashboard">
-                            Dashboard
-                        </a>
-                    </li>
+                    <?php if ($_SESSION['user_role'] === 'admin'): ?>
+
+                        <li class="nav-item">
+                            <a class="btn btn-primary btn-sm px-3 my-2 my-lg-0"
+                            href="/?page=admin-dashboard">
+                                Admin Dashboard
+                            </a>
+                        </li>
+                    <?php else: ?>
+
+                        <li class="nav-item">
+                            <a class="btn btn-success btn-sm px-3 my-2 my-lg-0"
+                               href="/?page=dashboard">
+                                Dashboard
+                            </a>
+                        </li>
+                    <?php endif; ?>
+                    
+
 
                     <li class="nav-item ms-lg-2">
                         <a class="btn btn-outline-light btn-sm px-3"

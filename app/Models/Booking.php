@@ -21,7 +21,7 @@ class Booking
     {
         $sql = "SELECT COUNT(*) FROM bookings
                 WHERE vehicle_id = :vehicle_id
-                AND status IN ('pending', 'approved')
+                AND status IN ('pending', 'approved','paid')
                 AND pickup_date < :return_date
                 AND return_date > :pickup_date";
 
@@ -227,7 +227,7 @@ class Booking
             'approved' => ['paid', 'cancelled'],
             'paid' => ['completed']
         ];
-        
+
         if (
             !isset($allowedTransitions[$currentStatus]) ||
             !in_array($newStatus, $allowedTransitions[$currentStatus])

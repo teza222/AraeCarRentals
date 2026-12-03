@@ -53,7 +53,7 @@ class DashboardController
             );
         }
 
-unset($booking);
+        unset($booking);
 
         // Only display the five most recent bookings on the dashboard.
         $recentBookings = array_slice($bookings, 0, 5);
