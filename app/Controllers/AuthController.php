@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../Models/User.php';
+require_once __DIR__ . '/../Services/EmailService.php';
 
 class AuthController
 {
@@ -58,6 +59,12 @@ class AuthController
                     );
 
                     header('Location: /?page=login&registered=1');
+                    // Send welcome email after registration.
+                    $emailService = new EmailService();
+                    $emailService->sendWelcome(
+                        $email,
+                        $firstName . ' ' . $lastName
+                    );
                     exit;
 
                 } catch (PDOException $e) {

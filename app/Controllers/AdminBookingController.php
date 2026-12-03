@@ -1,6 +1,8 @@
 <?php
 
 require_once __DIR__ . '/../Models/Booking.php';
+require_once __DIR__ . '/../Services/EmailService.php';
+require_once __DIR__ . '/../Models/User.php';
 
 class AdminBookingController
 {
@@ -112,6 +114,27 @@ class AdminBookingController
 
         if ($success) {
             header('Location: /?page=admin-bookings&updated=1');
+            $userModel = new User();
+            $bookings = $this->bookingModel->getAllBookings('');
+
+            foreach ($bookings as $booking) {
+                if ((int)$booking['id'] === (int)$bookingId) {
+                    $customer = $userModel->findById($booking['user_id']);
+
+                    if ($customer && !empty($customer['email'])) {
+                        $emailService = new EmailService();
+
+                        $emailService->sendBookingStatus(
+                            $customer['email'],
+                            $customer['first_name'] . ' ' . $customer['last_name'],
+                            $bookingId,
+                            $newStatus
+                        );
+                    }
+
+                    break;
+                }
+            }
         } else {
             header('Location: /?page=admin-bookings&error=update');
         }

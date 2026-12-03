@@ -2,6 +2,8 @@
 <?php
 
 require_once __DIR__ . '/../Models/Payment.php';
+require_once __DIR__ . '/../Services/EmailService.php';
+require_once __DIR__ . '/../Models/User.php';
 
 class PaymentController
 {
@@ -79,7 +81,7 @@ class PaymentController
     }
 
     /**
-     * Record a payment for a booking
+     * Save payment for a booking
      */
     public function record()
     {
@@ -162,6 +164,21 @@ class PaymentController
 
         if ($success) {
             header('Location: /?page=admin-payments&success=1');
+            $userModel = new User();
+            $customer = $userModel->findById($booking['user_id']);
+
+            if ($customer && !empty($customer['email'])) {
+                $emailService = new EmailService();
+
+                $emailService->sendPaymentConfirmation(
+                    $customer['email'],
+                    $customer['first_name'] . ' ' . $customer['last_name'],
+                    (int)$bookingId,
+                    (float)$amount,
+                    $paymentMethod,
+                    $transactionReference
+                );
+}
         } else {
             header('Location: /?page=admin-payments&error=record');
         }

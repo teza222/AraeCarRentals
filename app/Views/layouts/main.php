@@ -10,6 +10,12 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
 
+    <?php if (!empty($pageStyles)): ?>
+        <?php foreach ($pageStyles as $stylesheet): ?>
+            <link href="<?= htmlspecialchars($stylesheet) ?>" rel="stylesheet">
+        <?php endforeach; ?>
+    <?php endif; ?>
+
     <style>
         body {
             font-family: Arial, sans-serif;

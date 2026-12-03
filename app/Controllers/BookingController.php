@@ -2,6 +2,8 @@
 
 require_once __DIR__ . '/../Models/Vehicle.php';
 require_once __DIR__ . '/../Models/Booking.php';
+require_once __DIR__ . '/../Models/User.php';
+require_once __DIR__ . '/../Services/EmailService.php';
 
 class BookingController
 {
@@ -13,10 +15,16 @@ class BookingController
     private const DELIVERY_FEE = 1500;
     private const ROADSIDE_RATE = 500;
 
+    private User $userModel;
+
+    
+    
+
     public function __construct()
     {
         $this->vehicleModel = new Vehicle();
         $this->bookingModel = new Booking();
+        $this->userModel = new User();
     }
 
     /**
@@ -159,6 +167,8 @@ class BookingController
             // Check availability and save booking
             if (empty($errors)) {
 
+             
+
                 $isAvailable = $this->bookingModel->isVehicleAvailable(
                     $vehicleId,
                     $pickupDate,
@@ -168,6 +178,7 @@ class BookingController
                 if (!$isAvailable) {
                     $errors[] = 'This vehicle is already booked during those dates. Please select different dates.';
                 }
+                             
             }
 
             if (empty($errors)) {
@@ -212,6 +223,29 @@ class BookingController
         if (isset($_SESSION['booking_success'])) {
             $success = true;
             unset($_SESSION['booking_success']);
+
+            //Send email notification to customer after booking submission
+                $customer = $this->userModel->findById($_SESSION['user_id']);
+
+                $bookings = $this->bookingModel->getUserBookings(
+                    $_SESSION['user_id']
+                );
+
+                $latestBooking = $bookings[0] ?? null;
+
+                if ($customer && $latestBooking) {
+                    $emailService = new EmailService();
+
+                    $emailService->sendBookingSubmitted(
+                        $customer['email'],
+                        $customer['first_name'] . ' ' . $customer['last_name'],
+                        $latestBooking['id'],
+                        $latestBooking['vehicle_name'],
+                        $latestBooking['pickup_date'],
+                        $latestBooking['return_date'],
+                        $latestBooking['total_amount']
+                    );
+                }
         }
 
         ob_start();
