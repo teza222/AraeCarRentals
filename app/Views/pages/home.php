@@ -13,7 +13,6 @@ ob_start();
 ?>
 
 
-
 <!-- Main Image SECTION -->
 
 <section class="area-hero">
@@ -39,13 +38,11 @@ ob_start();
 
             <div class="d-flex flex-wrap gap-3">
 
-                <a href="/?page=browse-vehicles"
-                   class="btn btn-area btn-lg">
+                <a href="/?page=browse-vehicles" class="btn btn-area btn-lg">
                     Browse Vehicles
                 </a>
 
-                <a href="#why-area"
-                   class="btn btn-outline-light btn-lg">
+                <a href="#why-area" class="btn btn-outline-light btn-lg">
                     Why AREA?
                 </a>
 
@@ -75,10 +72,8 @@ ob_start();
                         Search Vehicles
                     </label>
 
-                    <input type="text"
-                           name="search"
-                           class="form-control form-control-lg"
-                           placeholder="Search by name, brand or model">
+                    <input type="text" name="search" class="form-control form-control-lg"
+                        placeholder="Search by name, brand or model">
 
                 </div>
 
@@ -88,8 +83,7 @@ ob_start();
                         Vehicle Type
                     </label>
 
-                    <select name="type"
-                            class="form-select form-select-lg">
+                    <select name="type" class="form-select form-select-lg">
 
                         <option value="">All Vehicles</option>
                         <option value="car">Cars</option>
@@ -101,8 +95,7 @@ ob_start();
 
                 <div class="col-md-4">
 
-                    <button type="submit"
-                            class="btn btn-area btn-lg w-100">
+                    <button type="submit" class="btn btn-area btn-lg w-100">
 
                         Search Vehicles
 
@@ -141,7 +134,7 @@ ob_start();
             <div class="col-md-6">
 
                 <div class="category-card"
-                     style="background-image:url('https://werentauto.com/wp/wp-content/uploads/2026/10/plate-covered-1791301325.png')">
+                    style="background-image:url('https://werentauto.com/wp/wp-content/uploads/2026/10/plate-covered-1791301325.png')">
 
                     <div class="category-overlay"></div>
 
@@ -156,8 +149,7 @@ ob_start();
                             for everyday travel and adventures.
                         </p>
 
-                        <a href="/?page=browse-vehicles&type=car"
-                           class="btn btn-light">
+                        <a href="/?page=browse-vehicles&type=car" class="btn btn-light">
                             Explore Cars
                         </a>
 
@@ -170,7 +162,7 @@ ob_start();
             <div class="col-md-6">
 
                 <div class="category-card"
-                     style="background-image:url('https://jamaicaquesttours.com/wp-content/uploads/2018/02/WhatsApp-Image-2019-09-26-at-10.14.44-AM-10.jpeg')">
+                    style="background-image:url('https://jamaicaquesttours.com/wp-content/uploads/2018/02/WhatsApp-Image-2019-09-26-at-10.14.44-AM-10.jpeg')">
 
                     <div class="category-overlay"></div>
 
@@ -185,8 +177,7 @@ ob_start();
                             events and transportation.
                         </p>
 
-                        <a href="/?page=browse-vehicles&type=bus"
-                           class="btn btn-light">
+                        <a href="/?page=browse-vehicles&type=bus" class="btn btn-light">
                             Explore Buses
                         </a>
 

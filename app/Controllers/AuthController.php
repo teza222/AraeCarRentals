@@ -106,7 +106,12 @@ class AuthController
             $_SESSION['user_name'] = $user['first_name'];
             $_SESSION['user_role'] = $user['role'];
 
-            header('Location: /?page=home', true, 303);
+            if ($user['role'] === 'admin') {
+                header('Location: /?page=admin-dashboard', true, 303);
+            } else {
+                header('Location: /?page=home', true, 303);
+            }
+
             exit;
 
             } else {
@@ -142,7 +147,7 @@ class AuthController
 
         session_destroy();
 
-        header('Location: http://localhost:8080/?page=home', true, 303);
+        header('Location: /?page=home', true, 303);
         exit;
     }
 }

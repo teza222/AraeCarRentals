@@ -1,0 +1,101 @@
+    .admin-dashboard {
+        background: #f6f8fb;
+        min-height: 100vh;
+        color: #202938;
+    }
+
+    .admin-main {
+        max-width: 1450px;
+        margin: auto;
+        padding: 38px 35px;
+    }
+
+
+    .admin-subtitle {
+        color: #8a94a6;
+        font-size: 14px;
+    }
+
+    .admin-section-title {
+        font-size: 17px;
+        font-weight: 700;
+        margin-bottom: 18px;
+    }
+
+    .admin-module {
+        background: #fff;
+        border: 1px solid #e8edf3;
+        border-radius: 11px;
+        padding: 25px;
+        height: 100%;
+        transition: 0.2s;
+    }
+
+    .admin-module:hover {
+        border-color: #b9cdfa;
+        box-shadow: 0 8px 22px rgba(31, 54, 90, 0.06);
+        transform: translateY(-2px);
+    }
+
+    .admin-module-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        margin-bottom: 20px;
+    }
+
+    .admin-module h5 {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .admin-module p {
+        color: #8792a5;
+        font-size: 13px;
+        line-height: 1.7;
+        min-height: 44px;
+    }
+
+    .admin-module a {
+        display: inline-block;
+        margin-top: 12px;
+        color: #2563eb;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .admin-module a:hover {
+        text-decoration: underline;
+    }
+
+    .admin-bottom-panel {
+        background: #fff;
+        border: 1px solid #e8edf3;
+        border-radius: 11px;
+        padding: 24px;
+        margin-top: 30px;
+    }
+
+    .admin-shortcut {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px 0;
+        border-bottom: 1px solid #edf0f4;
+        color: #374151;
+        text-decoration: none;
+        font-size: 14px;
+    }
+
+    .admin-shortcut:last-child {
+        border-bottom: 0;
+    }
+
+    .admin-shortcut:hover {
+        color: #2563eb;
+    }
